@@ -1,3 +1,17 @@
+# Copyright 2023 Elite Robots
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterFile
 from launch_ros.substitutions import FindPackageShare
@@ -9,7 +23,6 @@ from launch.substitutions import Command, FindExecutable, LaunchConfiguration, P
 
 
 def launch_setup(context, *args, **kwargs):
-
     # Initialize Arguments
     cs_type = LaunchConfiguration("cs_type")
     robot_ip = LaunchConfiguration("robot_ip")
@@ -65,100 +78,42 @@ def launch_setup(context, *args, **kwargs):
 
     robot_description_content = Command(
         [
-            PathJoinSubstitution([FindExecutable(name="xacro")]),
-            " ",
-            PathJoinSubstitution([FindPackageShare(description_package), "urdf", description_file]),
-            " ",
-            "robot_ip:=",
-            robot_ip,
-            " ",
-            "joint_limit_params:=",
-            joint_limit_params,
-            " ",
-            "kinematics_params:=",
-            kinematics_params,
-            " ",
-            "physical_params:=",
-            physical_params,
-            " ",
-            "visual_params:=",
-            visual_params,
-            " ",
-            "safety_limits:=",
-            safety_limits,
-            " ",
-            "safety_pos_margin:=",
-            safety_pos_margin,
-            " ",
-            "safety_k_position:=",
-            safety_k_position,
-            " ",
-            "name:=",
-            cs_type,
-            " ",
-            "script_filename:=",
-            script_filename,
-            " ",
-            "input_recipe_filename:=",
-            input_recipe_filename,
-            " ",
-            "output_recipe_filename:=",
-            output_recipe_filename,
-            " ",
-            "tf_prefix:=",
-            tf_prefix,
-            " ",
-            "use_fake_hardware:=",
-            use_fake_hardware,
-            " ",
-            "fake_sensor_commands:=",
-            fake_sensor_commands,
-            " ",
-            "headless_mode:=",
-            headless_mode,
-            " ",
-            "use_tool_communication:=",
-            use_tool_communication,
-            " ",
-            "tool_parity:=",
-            tool_parity,
-            " ",
-            "tool_baud_rate:=",
-            tool_baud_rate,
-            " ",
-            "tool_stop_bits:=",
-            tool_stop_bits,
-            " ",
-            "tool_tcp_port:=",
-            tool_tcp_port,
-            " ",
-            "tool_voltage:=",
-            tool_voltage,
-            " ",
-            "local_ip:=",
-            local_ip,
-            " ",
-            "script_command_port:=",
-            script_command_port,
-            " ",
-            "reverse_port:=",
-            reverse_port,
-            " ",
-            "script_sender_port:=",
-            script_sender_port,
-            " ",
-            "trajectory_port:=",
-            trajectory_port,
-            " ",
+            PathJoinSubstitution([FindExecutable(name="xacro")]), " ",
+            PathJoinSubstitution([FindPackageShare(description_package), "urdf", description_file]), " ",
+            "robot_ip:=", robot_ip, " ",
+            "joint_limit_params:=", joint_limit_params, " ",
+            "kinematics_params:=", kinematics_params, " ",
+            "physical_params:=", physical_params, " ",
+            "visual_params:=", visual_params, " ",
+            "safety_limits:=", safety_limits, " ",
+            "safety_pos_margin:=", safety_pos_margin, " ",
+            "safety_k_position:=", safety_k_position, " ",
+            "name:=", cs_type, " ",
+            "script_filename:=", script_filename, " ",
+            "input_recipe_filename:=", input_recipe_filename, " ",
+            "output_recipe_filename:=", output_recipe_filename, " ",
+            "tf_prefix:=", tf_prefix, " ",
+            "use_fake_hardware:=", use_fake_hardware, " ",
+            "fake_sensor_commands:=", fake_sensor_commands, " ",
+            "headless_mode:=", headless_mode, " ",
+            "use_tool_communication:=", use_tool_communication, " ",
+            "tool_parity:=", tool_parity, " ",
+            "tool_baud_rate:=", tool_baud_rate, " ",
+            "tool_stop_bits:=", tool_stop_bits, " ",
+            "tool_tcp_port:=", tool_tcp_port, " ",
+            "tool_voltage:=", tool_voltage, " ",
+            "local_ip:=", local_ip, " ",
+            "script_command_port:=", script_command_port, " ",
+            "reverse_port:=", reverse_port, " ",
+            "script_sender_port:=", script_sender_port, " ",
+            "trajectory_port:=", trajectory_port, " ",
         ]
     )
     robot_description = {"robot_description": robot_description_content}
 
-    
     initial_joint_controllers = PathJoinSubstitution(
         [FindPackageShare(runtime_config_package), "config", controllers_file]
     )
-    
 
     rviz_config_file = PathJoinSubstitution(
         [FindPackageShare(description_package), "rviz", "view_robot.rviz"]
@@ -166,13 +121,10 @@ def launch_setup(context, *args, **kwargs):
 
     # define update rate
     update_rate_config_file = PathJoinSubstitution(
-        [
-            FindPackageShare(runtime_config_package),
-            "config",
-            "cs_update_rate.yaml",
-        ]
+        [FindPackageShare(runtime_config_package), "config", "cs_update_rate.yaml"]
     )
 
+    # Controller manager - loaded when using fake hardware
     control_node = Node(
         package="controller_manager",
         executable="ros2_control_node",
@@ -185,7 +137,7 @@ def launch_setup(context, *args, **kwargs):
         condition=IfCondition(use_fake_hardware),
     )
 
-    
+    # Controller manager - loaded when using real hardware
     eli_control_node = Node(
         package="eli_cs_robot_driver",
         executable="eli_ros2_control_node",
@@ -198,14 +150,14 @@ def launch_setup(context, *args, **kwargs):
         condition=UnlessCondition(use_fake_hardware),
     )
 
-
+    # Component loader for hardware-related components
     components_loader = Node(
         package="eli_cs_robot_driver",
         executable="eli_components_loader",
         parameters=[{"robot_ip": robot_ip}],
         condition=UnlessCondition(use_fake_hardware)
     )
-      
+
     controller_stopper_node = Node(
         package="eli_cs_robot_driver",
         executable="controller_stopper_node",
@@ -244,22 +196,17 @@ def launch_setup(context, *args, **kwargs):
         arguments=["-d", rviz_config_file],
     )
 
-    # Spawn controllers
+    # Helper function to spawn controllers
     def controller_spawner(name, active=True):
         inactive_flags = ["--inactive"] if not active else []
         return Node(
             package="controller_manager",
             executable="spawner",
-            arguments=[
-                name,
-                "--controller-manager",
-                "/controller_manager",
-                "--controller-manager-timeout",
-                controller_spawner_timeout,
-            ]
-            + inactive_flags,
+            arguments=[name, "--controller-manager", "/controller_manager", "--controller-manager-timeout",
+                       controller_spawner_timeout] + inactive_flags,
         )
 
+    # List of controllers to spawn
     controller_spawner_names = [
         "joint_state_broadcaster",
         "io_and_status_controller",
@@ -272,43 +219,27 @@ def launch_setup(context, *args, **kwargs):
     controller_spawners = [controller_spawner(name) for name in controller_spawner_names] + [
         controller_spawner(name, active=False) for name in controller_spawner_inactive_names
     ]
-    
-    
 
-      
-    # There may be other controllers of the joints, but this is the initially-started one
+    # Spawner for the initial joint controller, respecting the 'activate_joint_controller' argument
     initial_joint_controller_spawner_started = Node(
         package="controller_manager",
         executable="spawner",
-        arguments=[
-            initial_joint_controller,
-            "-c",
-            "/controller_manager",
-            "--controller-manager-timeout",
-            controller_spawner_timeout,
-        ],
+        arguments=[initial_joint_controller, "-c", "/controller_manager", "--controller-manager-timeout",
+                   controller_spawner_timeout],
         condition=IfCondition(activate_joint_controller),
     )
     initial_joint_controller_spawner_stopped = Node(
         package="controller_manager",
         executable="spawner",
-        arguments=[
-            initial_joint_controller,
-            "-c",
-            "/controller_manager",
-            "--controller-manager-timeout",
-            controller_spawner_timeout,
-            "--inactive",
-        ],
+        arguments=[initial_joint_controller, "-c", "/controller_manager", "--controller-manager-timeout",
+                   controller_spawner_timeout, "--inactive"],
         condition=UnlessCondition(activate_joint_controller),
     )
-    
 
     nodes_to_start = [
         control_node,
         eli_control_node,
         components_loader,
-        # tool_communication_node,
         controller_stopper_node,
         robot_state_publisher_node,
         rviz_node,
@@ -318,7 +249,6 @@ def launch_setup(context, *args, **kwargs):
 
     return nodes_to_start
 
-
 def generate_launch_description():
     declared_arguments = []
     # Elite CS robots specific arguments
@@ -326,7 +256,7 @@ def generate_launch_description():
         DeclareLaunchArgument(
             "cs_type",
             description="Type/series of used Elite robot CS series.",
-            choices=[ "cs63", "cs66", "cs612", "cs616", "cs620", "cs625"],
+            choices=["cs63", "cs66", "cs612", "cs616", "cs620", "cs625"],
         )
     )
     declared_arguments.append(
@@ -337,7 +267,7 @@ def generate_launch_description():
     declared_arguments.append(
         DeclareLaunchArgument(
             "local_ip",
-            default_value = "0.0.0.0",
+            default_value="0.0.0.0",
             description="IP that will be used for the robot controller to communicate back to the driver.",
         )
     )
@@ -371,7 +301,6 @@ def generate_launch_description():
         Usually the argument is not set, it enables use of a custom setup.',
         )
     )
-    
     declared_arguments.append(
         DeclareLaunchArgument(
             "controllers_file",
@@ -379,7 +308,6 @@ def generate_launch_description():
             description="YAML file with the controllers configuration.",
         )
     )
-    
     declared_arguments.append(
         DeclareLaunchArgument(
             "description_package",
@@ -454,46 +382,41 @@ def generate_launch_description():
         DeclareLaunchArgument(
             "use_tool_communication",
             default_value="false",
-            description="Temporarily unavailable.", # TODO
+            description="Temporarily unavailable.",
         )
     )
     declared_arguments.append(
         DeclareLaunchArgument(
             "tool_parity",
             default_value="0",
-            description="Temporarily unavailable. Parity configuration for serial communication. Only effective, if \
-            use_tool_communication is set to True.", # TODO
+            description="Temporarily unavailable. Parity configuration for serial communication.",
         )
     )
     declared_arguments.append(
         DeclareLaunchArgument(
             "tool_baud_rate",
             default_value="115200",
-            description="Temporarily unavailable. Baud rate configuration for serial communication. Only effective, if \
-            use_tool_communication is set to True.", #TODO
+            description="Temporarily unavailable. Baud rate configuration for serial communication.",
         )
     )
     declared_arguments.append(
         DeclareLaunchArgument(
             "tool_stop_bits",
             default_value="1",
-            description="Temporarily unavailable. Stop bits configuration for serial communication. Only effective, if \
-            use_tool_communication is set to True.", # TODO
+            description="Temporarily unavailable. Stop bits configuration for serial communication.",
         )
     )
-
     declared_arguments.append(
         DeclareLaunchArgument(
             "tool_tcp_port",
             default_value="54321",
-            description="Temporarily unavailable. Remote port that will be used for bridging the tool's serial device. \
-            Only effective, if use_tool_communication is set to True.", #TODO
+            description="Temporarily unavailable. Remote port that will be used for bridging the tool's serial device.",
         )
     )
     declared_arguments.append(
         DeclareLaunchArgument(
             "tool_voltage",
-            default_value="0",  # 0 being a conservative value that won't destroy anything
+            default_value="0",
             description="Tool voltage that will be setup.",
         )
     )
@@ -526,3 +449,5 @@ def generate_launch_description():
         )
     )
     return LaunchDescription(declared_arguments + [OpaqueFunction(function=launch_setup)])
+
+
