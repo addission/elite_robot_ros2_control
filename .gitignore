@@ -1,14 +1,17 @@
-# Build and install artifacts
-build/
-install/
-log/
+# ROS 2 工作空间忽略规则
+/build/
+/install/
+/log/
 
-# Python cache
+# Python 缓存
 __pycache__/
 *.pyc
-*.pyo
 
-# Other
-*.swp
-*.swo
+# C++ 编译临时文件
+*.o
+*.so
+
+# 编辑器配置
+.vscode/
+.idea/
 *~
