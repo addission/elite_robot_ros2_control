@@ -15,3 +15,19 @@ __pycache__/
 .vscode/
 .idea/
 *~
+# ROS 2 build artifacts
+build/
+install/
+log/
+
+# Python cache
+__pycache__/
+*.py[co]
+
+# IDE and editor files
+.vscode/
+*.swp
+*~
+
+# Backup files
+*.bak
